@@ -13,14 +13,13 @@ class MaintenanceController extends Controller
     public function index(Request $request)
     {
         $maintenance = Maintenance::with(['aset', 'teknisi'])
-            ->when($request->status,  fn ($q, $v) => $q->where('status', $v))
-            ->when($request->aset_id, fn ($q, $v) => $q->where('aset_id', $v))
+            ->when($request->status,  fn($q, $v) => $q->where('status', $v))
+            ->when($request->aset_id, fn($q, $v) => $q->where('aset_id', $v))
             ->orderBy('jadwal', 'desc')
             ->paginate(15)
             ->withQueryString();
 
         $asetList = Aset::aktif()->orderBy('nama')->get();
-
         return view('maintenance.index', compact('maintenance', 'asetList'));
     }
 
@@ -29,7 +28,6 @@ class MaintenanceController extends Controller
         $aset     = Aset::aktif()->orderBy('nama')->get();
         $teknisi  = User::where('is_active', true)->orderBy('name')->get();
         $selected = $request->aset_id ? Aset::find($request->aset_id) : null;
-
         return view('maintenance.create', compact('aset', 'teknisi', 'selected'));
     }
 
@@ -48,15 +46,15 @@ class MaintenanceController extends Controller
         $validated['created_by'] = Auth::id();
         $maint = Maintenance::create($validated);
 
-        return redirect()
-            ->route('maintenance.show', $maint)
-            ->with('success', 'Jadwal maintenance berhasil dibuat.');
+        return response()->json([
+            'message'  => 'Jadwal maintenance berhasil dibuat.',
+            'redirect' => route('maintenance.show', $maint),
+        ]);
     }
 
     public function show(Maintenance $maintenance)
     {
         $maintenance->load(['aset', 'teknisi']);
-
         return view('maintenance.show', compact('maintenance'));
     }
 
@@ -64,7 +62,6 @@ class MaintenanceController extends Controller
     {
         $aset    = Aset::aktif()->orderBy('nama')->get();
         $teknisi = User::where('is_active', true)->orderBy('name')->get();
-
         return view('maintenance.edit', compact('maintenance', 'aset', 'teknisi'));
     }
 
@@ -85,31 +82,32 @@ class MaintenanceController extends Controller
 
         $maintenance->update($validated);
 
-        return redirect()
-            ->route('maintenance.show', $maintenance)
-            ->with('success', 'Maintenance berhasil diperbarui.');
+        return response()->json([
+            'message'  => 'Maintenance berhasil diperbarui.',
+            'redirect' => route('maintenance.show', $maintenance),
+        ]);
     }
 
     public function updateStatus(Request $request, Maintenance $maintenance)
     {
-        $request->validate([
-            'status' => 'required|in:Upcoming,Dalam Proses,Selesai,Dibatalkan',
-        ]);
+        $request->validate(['status' => 'required|in:Upcoming,Dalam Proses,Selesai,Dibatalkan']);
 
         $maintenance->update([
             'status'       => $request->status,
             'selesai_pada' => $request->status === 'Selesai' ? now()->toDateString() : null,
         ]);
 
-        return back()->with('success', 'Status maintenance berhasil diperbarui.');
+        return response()->json([
+            'message' => "Status diperbarui menjadi: {$request->status}",
+        ]);
     }
 
     public function destroy(Maintenance $maintenance)
     {
         $maintenance->delete();
-
-        return redirect()
-            ->route('maintenance.index')
-            ->with('success', 'Jadwal maintenance berhasil dihapus.');
+        return response()->json([
+            'message'  => 'Jadwal maintenance berhasil dihapus.',
+            'redirect' => route('maintenance.index'),
+        ]);
     }
 }

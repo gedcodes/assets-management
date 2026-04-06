@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet"/>
 @stack('styles')
 <style>
 :root{
@@ -25,28 +26,19 @@
   --sh1:0 1px 3px rgba(15,23,42,.07),0 1px 2px rgba(15,23,42,.05);
   --sh2:0 4px 16px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
   --sh3:0 12px 40px rgba(15,23,42,.12),0 4px 12px rgba(15,23,42,.06);
-  --spring:cubic-bezier(.34,1.56,.64,1);
-  --ease:cubic-bezier(.16,1,.3,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-size:14px}
 body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--brand-dim);color:var(--brand)}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--s2);border-radius:8px}
 .mono{font-family:'JetBrains Mono',monospace}
-
-/* ── SHELL ── */
 .shell{display:flex;height:100vh;overflow:hidden}
 
-/* ── SIDEBAR ── */
-.sidebar{
-  width:var(--sw);min-width:var(--sw);background:var(--s0);
-  border-right:1px solid var(--b1);display:flex;flex-direction:column;
-  overflow:hidden;position:relative;z-index:200;
-  transition:transform 280ms var(--ease);box-shadow:var(--sh1);
-}
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--s0);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:200;transition:transform 280ms var(--ease);box-shadow:var(--sh1)}
 .sb-brand{height:var(--th);display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--b1);flex-shrink:0}
 .sb-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--brand) 0%,#805ad5 100%);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 4px 12px var(--brand-glow)}
 .sb-name{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--t1)}
@@ -63,7 +55,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .nb.active{background:var(--brand-dim);color:var(--brand)}
 .nb.active .ni{opacity:1;color:var(--brand)}
 .nb.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--brand);border-radius:0 3px 3px 0;box-shadow:2px 0 8px var(--brand-glow)}
-/* Superadmin badge */
 .sb-role-badge{margin:0 12px 12px;padding:8px 12px;background:linear-gradient(135deg,var(--brand-dim),rgba(128,90,213,.12));border-radius:8px;border:1px solid rgba(90,103,216,.2)}
 .sb-role-badge .role-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
 .sb-role-badge .role-name{font-size:12.5px;font-weight:700;color:var(--t1);margin-top:2px}
@@ -74,23 +65,23 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .uc-name{font-size:13px;font-weight:700;color:var(--t1)}
 .uc-role{font-size:11px;color:var(--t3)}
 
-/* ── MAIN ── */
+/* MAIN */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .topbar{height:var(--th);background:var(--s0);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 28px;gap:12px;flex-shrink:0;box-shadow:var(--sh1)}
 .tb-tog{display:none;background:none;border:none;color:var(--t2);font-size:19px;cursor:pointer;padding:6px;border-radius:8px;transition:all 140ms}
 .tb-tog:hover{background:var(--s1);color:var(--t1)}
-.tb-page-title{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--t1)}
+.tb-title{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--t1)}
 .tb-crumb{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--t3);margin-top:1px}
 .tb-right{display:flex;align-items:center;gap:8px;margin-left:auto}
 .tb-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);background:var(--s1);padding:4px 10px;border-radius:20px;border:1px solid var(--b1);white-space:nowrap}
 .tb-btn{width:36px;height:36px;background:var(--s1);border:1px solid var(--b1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:15px;cursor:pointer;transition:all 140ms var(--spring);text-decoration:none}
-.tb-btn:hover{background:var(--s2);color:var(--t1);transform:translateY(-1px);box-shadow:var(--sh1)}
+.tb-btn:hover{background:var(--s2);color:var(--t1);transform:translateY(-1px)}
 
-/* ── CONTENT ── */
+/* CONTENT */
 .content{flex:1;overflow-y:auto;background:var(--bg)}
 .page-body{padding:28px 32px 48px}
 
-/* ── CARDS ── */
+/* CARDS */
 .card-sima{background:var(--s0);border:1px solid var(--b1);border-radius:14px;overflow:hidden;box-shadow:var(--sh1);transition:box-shadow 200ms}
 .card-sima:hover{box-shadow:var(--sh2)}
 .card-hd{padding:16px 22px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -99,7 +90,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .card-body{padding:22px}
 .card-foot{padding:12px 22px;border-top:1px solid var(--b1);background:var(--s1)}
 
-/* ── STAT CARDS ── */
+/* STAT CARDS */
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-bottom:24px}
 .sc{background:var(--s0);border:1px solid var(--b1);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:transform 240ms var(--spring),box-shadow 240ms;cursor:default}
 .sc:hover{transform:translateY(-4px) scale(1.01);box-shadow:var(--sh3)}
@@ -112,15 +103,16 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .sc-chg{font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:3px}
 .sc-chg.up{color:var(--green)}.sc-chg.dn{color:var(--red)}.sc-chg.fl{color:var(--t3)}
 
-/* ── TABLE ── */
+/* TABLE */
 .tbl-wrap{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl thead th{background:var(--s1);color:var(--t3);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:10px 16px;text-align:left;border-bottom:1px solid var(--b1);white-space:nowrap}
 .tbl tbody td{padding:12px 16px;border-bottom:1px solid var(--b1);color:var(--t1);vertical-align:middle}
 .tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:background 100ms}
 .tbl tbody tr:hover td{background:var(--s1)}
 
-/* ── BADGES ── */
+/* BADGES */
 .bdg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
 .bdg::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
 .bdg-good{background:var(--green-dim);color:var(--green)}
@@ -130,15 +122,15 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .bdg-done{background:var(--green-dim);color:var(--green)}
 .bdg-progress{background:var(--pink-dim);color:var(--pink)}
 .bdg-cancelled{background:var(--s1);color:var(--t3)}
-.bdg-super{background:linear-gradient(135deg,var(--brand-dim),rgba(128,90,213,.14));color:var(--brand)}
+.bdg-super{background:var(--brand-dim);color:var(--brand)}
 .bdg-user{background:var(--s1);color:var(--t3)}
 
-/* ── BUTTONS ── */
+/* BUTTONS */
 .btn-brand,.btn-out,.btn-del,.btn-suc{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent;font-family:inherit;transition:all 160ms var(--spring);white-space:nowrap;text-decoration:none}
 .btn-brand{background:var(--brand);color:#fff;box-shadow:0 4px 12px var(--brand-glow)}
 .btn-brand:hover{background:#6c75e0;transform:translateY(-2px);box-shadow:0 6px 20px var(--brand-glow);color:#fff}
 .btn-out{background:var(--s0);color:var(--t2);border-color:var(--b2);box-shadow:var(--sh1)}
-.btn-out:hover{background:var(--s1);color:var(--t1);border-color:var(--b3);transform:translateY(-1px);box-shadow:var(--sh2)}
+.btn-out:hover{background:var(--s1);color:var(--t1);border-color:var(--b3);transform:translateY(-1px)}
 .btn-del{background:var(--red-dim);color:var(--red);border-color:rgba(229,62,62,.2)}
 .btn-del:hover{background:rgba(229,62,62,.2);transform:translateY(-1px)}
 .btn-suc{background:var(--green-dim);color:var(--green);border-color:rgba(56,161,105,.2)}
@@ -146,34 +138,41 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .btn-sm{padding:5px 12px;font-size:12px}
 .btn-ic{width:32px;height:32px;padding:0;justify-content:center}
 
-/* ── FORMS ── */
+/* FORMS */
 .form-label-sima{display:block;font-size:11.5px;font-weight:700;color:var(--t2);margin-bottom:6px;letter-spacing:.02em;text-transform:uppercase}
 .form-ctrl-sima{width:100%;background:var(--s0);border:1.5px solid var(--b2);border-radius:8px;padding:9px 13px;color:var(--t1);font-size:13.5px;font-family:inherit;outline:none;transition:all 180ms}
 .form-ctrl-sima:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-dim)}
 .form-ctrl-sima::placeholder{color:var(--t4)}
+.form-ctrl-sima.is-invalid{border-color:var(--red);box-shadow:0 0 0 3px var(--red-dim)}
+.invalid-feedback-sima{font-size:12px;color:var(--red);margin-top:4px}
 
-/* ── PAGE HEADER ── */
+/* PAGE HEADER */
 .ph{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ph h1{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--t1)}
 .ph p{font-size:13px;color:var(--t2);margin-top:4px}
 .ph-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
 
-/* ── ALERT ── */
-.alert-sima{padding:12px 16px;border-radius:8px;font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.alert-sima.success{background:var(--green-dim);color:var(--green);border:1px solid rgba(56,161,105,.2)}
-.alert-sima.error{background:var(--red-dim);color:var(--red);border:1px solid rgba(229,62,62,.2)}
-.alert-sima.info{background:var(--brand-dim);color:var(--brand);border:1px solid rgba(90,103,216,.2)}
+/* SIDEBAR OVERLAY */
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:199;backdrop-filter:blur(4px)}
+.sb-ov.show{display:block}
 
-/* ── PAGINATION ── */
+/* LOADING OVERLAY */
+#ajax-loader{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#ajax-loader.show{display:flex}
+.loader-spin{width:42px;height:42px;border:3px solid var(--brand-dim);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PAGINATION */
 .pagination{gap:4px}
 .page-link{border-radius:8px!important;border:1px solid var(--b1)!important;color:var(--t2)!important;font-size:13px;font-weight:600;padding:6px 12px}
 .page-link:hover,.page-item.active .page-link{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
 
-/* ── SIDEBAR OVERLAY ── */
-.sb-ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:199;backdrop-filter:blur(4px)}
-.sb-ov.show{display:block}
+/* QR MOBILE BUTTON */
+.qr-mobile-fab{display:none;position:fixed;bottom:24px;right:24px;z-index:500;width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;border:none;font-size:22px;box-shadow:0 6px 20px var(--brand-glow);cursor:pointer;align-items:center;justify-content:center;transition:all 200ms var(--spring)}
+.qr-mobile-fab:hover{transform:scale(1.1);box-shadow:0 8px 28px var(--brand-glow)}
+@media(max-width:768px){.qr-mobile-fab{display:flex}}
 
-/* ── RESPONSIVE ── */
+/* RESPONSIVE */
 @media(max-width:960px){
   .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
@@ -187,38 +186,40 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
   .ph-right{width:100%}
 }
 @media(max-width:420px){.stat-grid{grid-template-columns:1fr}}
+
+/* SweetAlert2 custom theme */
+.swal2-popup{font-family:'Plus Jakarta Sans',sans-serif!important;border-radius:16px!important}
+.swal2-title{font-size:18px!important;font-weight:800!important}
+.swal2-html-container{font-size:14px!important}
+.swal2-confirm{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:700!important;border-radius:8px!important;padding:10px 20px!important}
+.swal2-cancel{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:700!important;border-radius:8px!important;padding:10px 20px!important}
 </style>
 </head>
 <body>
-<div class="shell">
 
+{{-- Ajax Loader --}}
+<div id="ajax-loader"><div class="loader-spin"></div></div>
+
+<div class="shell">
 {{-- SIDEBAR --}}
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
     <div class="sb-logo"><i class="bi bi-boxes"></i></div>
-    <div>
-      <div class="sb-name">SIMA</div>
-      <div class="sb-sub">Asset Intelligence</div>
-    </div>
+    <div><div class="sb-name">SIMA</div><div class="sb-sub">PT.Solusi Teknologi Unggul</div></div>
   </div>
-
   <nav class="sb-nav">
-
-    {{-- SuperAdmin badge --}}
     @if(auth()->user()->isSuperAdmin())
     <div class="sb-role-badge">
       <div class="role-label">Hak Akses</div>
       <div class="role-name"><i class="bi bi-shield-fill-check me-1"></i>Super Administrator</div>
     </div>
     @endif
-
     <div class="sb-section">
       <div class="sb-lbl">Overview</div>
       <a href="{{ route('dashboard') }}" class="nb {{ request()->routeIs('dashboard') ? 'active' : '' }}">
         <i class="bi bi-grid-fill ni"></i><span class="nl">Dashboard</span>
       </a>
     </div>
-
     <div class="sb-section">
       <div class="sb-lbl">Manajemen Aset</div>
       <a href="{{ route('aset.index') }}" class="nb {{ request()->routeIs('aset.*') ? 'active' : '' }}">
@@ -230,11 +231,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
       </a>
       <a href="{{ route('maintenance.index') }}" class="nb {{ request()->routeIs('maintenance.*') ? 'active' : '' }}">
         <i class="bi bi-tools ni"></i><span class="nl">Maintenance</span>
-        @php $upcoming = \App\Models\Maintenance::upcoming()->count() @endphp
-        @if($upcoming > 0)<span class="nbadge" style="background:var(--amber-dim);color:var(--amber)">{{ $upcoming }}</span>@endif
+        @php $mc = \App\Models\Maintenance::upcoming()->count() @endphp
+        @if($mc > 0)<span class="nbadge" style="background:var(--amber-dim);color:var(--amber)">{{ $mc }}</span>@endif
       </a>
     </div>
-
     <div class="sb-section">
       <div class="sb-lbl">Analitik</div>
       <a href="{{ route('depresiasi.index') }}" class="nb {{ request()->routeIs('depresiasi.*') ? 'active' : '' }}">
@@ -244,8 +244,6 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
         <i class="bi bi-file-earmark-bar-graph ni"></i><span class="nl">Laporan</span>
       </a>
     </div>
-
-    {{-- SuperAdmin only --}}
     @if(auth()->user()->isSuperAdmin())
     <div class="sb-section">
       <div class="sb-lbl">Master Data</div>
@@ -266,24 +264,20 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
       </a>
     </div>
     @endif
-
   </nav>
-
   <div class="sb-footer">
-    <a href="#" class="uc" style="text-decoration:none">
+    <div class="uc">
       <div class="uc-av">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</div>
       <div style="flex:1;min-width:0">
         <div class="uc-name">{{ auth()->user()->name }}</div>
         <div class="uc-role">{{ auth()->user()->isSuperAdmin() ? 'Super Administrator' : 'User' }}</div>
       </div>
-    </a>
-    <form method="POST" action="{{ route('logout') }}" style="margin-top:6px">
-      @csrf
-      <button type="submit" class="nb" style="color:var(--red);width:100%">
-        <i class="bi bi-box-arrow-left ni" style="color:var(--red)"></i>
-        <span class="nl">Keluar</span>
-      </button>
-    </form>
+    </div>
+    <button type="button" class="nb" style="color:var(--red);width:100%;margin-top:4px" onclick="confirmLogout()">
+      <i class="bi bi-box-arrow-left ni" style="color:var(--red)"></i>
+      <span class="nl">Keluar</span>
+    </button>
+    <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display:none">@csrf</form>
   </div>
 </aside>
 <div class="sb-ov" id="sbOv" onclick="closeSb()"></div>
@@ -293,49 +287,178 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
   <header class="topbar">
     <button class="tb-tog" style="display:none" onclick="toggleSb()"><i class="bi bi-list"></i></button>
     <div style="flex:1;min-width:0">
-      <div class="tb-page-title">@yield('page-title', 'Dashboard')</div>
-      <div class="tb-crumb">
-        <span>SIMA</span>
-        <span style="font-size:9px">›</span>
-        <span>@yield('breadcrumb', 'Dashboard')</span>
-      </div>
+      <div class="tb-title">@yield('page-title','Dashboard')</div>
+      <div class="tb-crumb"><span>SIMA</span><span style="font-size:9px">›</span><span>@yield('breadcrumb','Dashboard')</span></div>
     </div>
     <div class="tb-right">
       <div class="tb-date" id="tbDate"></div>
-      <a href="{{ route('maintenance.index') }}?status=Upcoming" class="tb-btn" title="Maintenance Upcoming">
-        <i class="bi bi-tools"></i>
-      </a>
-      <span class="tb-btn" title="{{ auth()->user()->name }}">
-        {{ strtoupper(substr(auth()->user()->name,0,2)) }}
-      </span>
+      <a href="{{ route('maintenance.index') }}?status=Upcoming" class="tb-btn" title="Maintenance Upcoming"><i class="bi bi-tools"></i></a>
+      <div class="tb-btn" style="font-size:12px;font-weight:800">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</div>
     </div>
   </header>
-
   <div class="content">
     <div class="page-body">
-
-      {{-- Flash messages --}}
-      @if(session('success'))
-        <div class="alert-sima success"><i class="bi bi-check-circle-fill"></i>{{ session('success') }}</div>
-      @endif
-      @if(session('error'))
-        <div class="alert-sima error"><i class="bi bi-x-circle-fill"></i>{{ session('error') }}</div>
-      @endif
-
       @yield('content')
     </div>
   </div>
 </div>
 </div>
 
+{{-- QR Mobile FAB (hanya mobile) --}}
+<button class="qr-mobile-fab" onclick="openQRModal()" title="Scan QR Aset">
+  <i class="bi bi-qr-code-scan"></i>
+</button>
+
+{{-- QR Modal --}}
+<div class="modal fade" id="modalQR" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:360px">
+    <div class="modal-content" style="border-radius:16px;border:1px solid var(--b2);background:var(--s0)">
+      <div class="modal-header" style="border-bottom:1px solid var(--b1);padding:16px 20px">
+        <h6 style="font-weight:800;margin:0"><i class="bi bi-qr-code-scan me-2" style="color:var(--brand)"></i>Scan QR Aset</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="stopQR()"></button>
+      </div>
+      <div class="modal-body" style="padding:20px;text-align:center">
+        <div id="qr-reader" style="width:100%;border-radius:10px;overflow:hidden"></div>
+        <div id="qr-result" style="display:none;margin-top:16px">
+          <div style="background:var(--green-dim);border:1px solid rgba(56,161,105,.2);border-radius:10px;padding:14px">
+            <i class="bi bi-check-circle-fill" style="color:var(--green);font-size:24px;display:block;margin-bottom:8px"></i>
+            <div style="font-weight:800;font-size:14px" id="qr-aset-nama">—</div>
+            <div style="font-size:12px;color:var(--t2);margin-top:4px" id="qr-aset-info">—</div>
+          </div>
+          <a href="#" id="qr-detail-link" class="btn-brand btn-sm" style="margin-top:12px;display:inline-flex">
+            <i class="bi bi-eye"></i> Lihat Detail
+          </a>
+        </div>
+        <div id="qr-loading" style="padding:20px;color:var(--t3)">
+          <div class="loader-spin" style="margin:0 auto 10px"></div>
+          Memulai kamera...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-@stack('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 <script>
-function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOv').classList.toggle('show')}
-function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOv').classList.remove('show')}
-document.getElementById('tbDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const tb=document.querySelector('.tb-tog');
-const upd=()=>tb.style.display=window.innerWidth<=960?'flex':'none';upd();window.addEventListener('resize',upd);
+/* ── Global jQuery Ajax Setup ── */
+$.ajaxSetup({
+  headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+  beforeSend: () => $('#ajax-loader').addClass('show'),
+  complete: ()   => $('#ajax-loader').removeClass('show'),
+});
+
+/* ── Global SweetAlert Config ── */
+const Toast = Swal.mixin({
+  toast: true, position: 'top-end', showConfirmButton: false,
+  timer: 3000, timerProgressBar: true,
+  didOpen: (t) => { t.addEventListener('mouseenter', Swal.stopTimer); t.addEventListener('mouseleave', Swal.resumeTimer) }
+});
+
+function simaToast(icon, title) {
+  Toast.fire({ icon, title });
+}
+
+function confirmDelete(url, nama) {
+  Swal.fire({
+    title: 'Hapus Data?',
+    html: `Yakin ingin menghapus <strong>${nama}</strong>?<br><small style="color:#8993b0">Tindakan ini tidak dapat dibatalkan.</small>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-trash3"></i> Ya, Hapus',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#e53e3e',
+    cancelButtonColor: '#8993b0',
+    reverseButtons: true,
+  }).then(r => {
+    if (r.isConfirmed) {
+      $.ajax({ url, type: 'POST', data: { _method: 'DELETE' },
+        success: (res) => {
+          simaToast('success', res.message || 'Data berhasil dihapus');
+          if (res.redirect) setTimeout(() => window.location = res.redirect, 800);
+          else location.reload();
+        },
+        error: (xhr) => simaToast('error', xhr.responseJSON?.message || 'Gagal menghapus data')
+      });
+    }
+  });
+}
+
+function confirmLogout() {
+  Swal.fire({
+    title: 'Keluar dari SIMA?',
+    text: 'Sesi kamu akan diakhiri.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Keluar',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#e53e3e',
+  }).then(r => { if (r.isConfirmed) $('#logout-form').submit(); });
+}
+
+/* ── Sidebar ── */
+function toggleSb() { $('#sidebar').toggleClass('open'); $('#sbOv').toggleClass('show'); }
+function closeSb()  { $('#sidebar').removeClass('open'); $('#sbOv').removeClass('show'); }
+
+/* ── Date ── */
+$('#tbDate').text(new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+
+/* ── Topbar toggle ── */
+function updTog() { $('.tb-tog').css('display', window.innerWidth <= 960 ? 'flex' : 'none'); }
+updTog(); $(window).on('resize', updTog);
+
+/* ── QR Scanner (Mobile) ── */
+let qrScanner = null;
+function openQRModal() {
+  $('#qr-result').hide();
+  $('#qr-loading').show();
+  $('#qr-reader').html('');
+  new bootstrap.Modal('#modalQR').show();
+  setTimeout(startQR, 500);
+}
+function startQR() {
+  qrScanner = new Html5Qrcode('qr-reader');
+  qrScanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 220, height: 220 } },
+    (decoded) => {
+      stopQR();
+      lookupQR(decoded);
+    }
+  ).then(() => $('#qr-loading').hide())
+   .catch(() => $('#qr-loading').html('<i class="bi bi-camera-video-off" style="font-size:28px;display:block;margin-bottom:8px;color:var(--red)"></i>Kamera tidak tersedia'));
+}
+function stopQR() {
+  if (qrScanner) { qrScanner.stop().catch(() => {}); qrScanner = null; }
+}
+function lookupQR(kode) {
+  $.get(`/aset/qr-lookup?kode=${encodeURIComponent(kode)}`, function(res) {
+    if (res.found) {
+      $('#qr-aset-nama').text(res.nama);
+      $('#qr-aset-info').text(res.kode + ' · ' + res.lokasi);
+      $('#qr-detail-link').attr('href', res.url);
+      $('#qr-result').show();
+    } else {
+      simaToast('warning', 'Aset dengan kode "' + kode + '" tidak ditemukan');
+    }
+  }).fail(() => simaToast('error', 'Gagal mencari aset'));
+}
+$('#modalQR').on('hidden.bs.modal', stopQR);
+
+/* ── Flash messages via SweetAlert ── */
+@if(session('success'))
+  simaToast('success', @json(session('success')));
+@endif
+@if(session('error'))
+  simaToast('error', @json(session('error')));
+@endif
+@if(session('warning'))
+  simaToast('warning', @json(session('warning')));
+@endif
 </script>
+@stack('scripts')
 </body>
 </html>

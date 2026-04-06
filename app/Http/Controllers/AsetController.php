@@ -20,15 +20,9 @@ class AsetController extends Controller
     {
         $query = Aset::aktif()->with(['kategori', 'lokasi', 'kondisi', 'pic']);
 
-        if ($s = $request->search) {
-            $query->search($s);
-        }
-        if ($k = $request->kategori) {
-            $query->where('kategori_id', $k);
-        }
-        if ($c = $request->kondisi) {
-            $query->where('kondisi_id', $c);
-        }
+        if ($s = $request->search)   $query->search($s);
+        if ($k = $request->kategori) $query->where('kategori_id', $k);
+        if ($c = $request->kondisi)  $query->where('kondisi_id', $c);
 
         $aset     = $query->latest()->paginate(15)->withQueryString();
         $kategori = KategoriAset::orderBy('nama')->get();
@@ -39,14 +33,13 @@ class AsetController extends Controller
 
     public function create()
     {
-        return view('aset._form', $this->formData());
+        return view('aset.create', $this->formData());
     }
 
     public function store(Request $request)
     {
         $validated = $this->validateAset($request);
         $validated['created_by'] = Auth::id();
-
         if (empty($validated['kode'])) {
             $validated['kode'] = 'AST-' . strtoupper(Str::random(6));
         }
@@ -54,24 +47,19 @@ class AsetController extends Controller
         $aset = Aset::create($validated);
         $this->depresiasi->hitung($aset->load('kategori'));
 
-        return redirect()
-            ->route('aset.show', $aset)
-            ->with('success', "Aset {$aset->nama} berhasil didaftarkan.");
+        return response()->json([
+            'message'  => "Aset {$aset->nama} berhasil didaftarkan.",
+            'redirect' => route('aset.show', $aset),
+        ]);
     }
 
     public function show(Aset $aset)
     {
         $aset->load([
-            'kategori',
-            'lokasi',
-            'kondisi',
-            'pic',
-            'mutasi.dariLokasi',
-            'mutasi.keLokasi',
-            'maintenance',
-            'depresiasi',
+            'kategori', 'lokasi', 'kondisi', 'pic',
+            'mutasi.dariLokasi', 'mutasi.keLokasi',
+            'maintenance', 'depresiasi',
         ]);
-
         return view('aset.show', compact('aset'));
     }
 
@@ -85,19 +73,14 @@ class AsetController extends Controller
         $validated = $this->validateAset($request, $aset->id);
         $aset->update($validated);
 
-        if ($aset->wasChanged([
-            'nilai_perolehan',
-            'nilai_sisa',
-            'umur_manfaat',
-            'tanggal_perolehan',
-            'kategori_id',
-        ])) {
+        if ($aset->wasChanged(['nilai_perolehan','nilai_sisa','umur_manfaat','tanggal_perolehan','kategori_id'])) {
             $this->depresiasi->hitung($aset->load('kategori'));
         }
 
-        return redirect()
-            ->route('aset.show', $aset)
-            ->with('success', 'Aset berhasil diperbarui.');
+        return response()->json([
+            'message'  => 'Aset berhasil diperbarui.',
+            'redirect' => route('aset.show', $aset),
+        ]);
     }
 
     public function destroy(Aset $aset)
@@ -105,14 +88,40 @@ class AsetController extends Controller
         $nama = $aset->nama;
         $aset->update(['is_aktif' => false]);
 
-        return redirect()
-            ->route('aset.index')
-            ->with('success', "{$nama} berhasil dinonaktifkan.");
+        return response()->json([
+            'message'  => "{$nama} berhasil dinonaktifkan.",
+            'redirect' => route('aset.index'),
+        ]);
     }
 
     public function qr(Aset $aset)
     {
         return view('aset.qr', compact('aset'));
+    }
+
+    /**
+     * QR Lookup endpoint — dipanggil dari scanner mobile via Ajax
+     */
+    public function qrLookup(Request $request)
+    {
+        $kode = $request->get('kode');
+        $aset = Aset::aktif()->with(['lokasi', 'kondisi'])
+                    ->where('kode', $kode)
+                    ->orWhere('qr_code', $kode)
+                    ->first();
+
+        if (! $aset) {
+            return response()->json(['found' => false]);
+        }
+
+        return response()->json([
+            'found'  => true,
+            'nama'   => $aset->nama,
+            'kode'   => $aset->kode,
+            'lokasi' => $aset->lokasi?->nama ?? '—',
+            'kondisi'=> $aset->kondisi?->label ?? '—',
+            'url'    => route('aset.show', $aset),
+        ]);
     }
 
     // ── Helpers ─────────────────────────────────────────────

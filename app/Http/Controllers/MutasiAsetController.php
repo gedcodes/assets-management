@@ -14,13 +14,12 @@ class MutasiAsetController extends Controller
     public function index(Request $request)
     {
         $mutasi = MutasiAset::with(['aset', 'dariLokasi', 'keLokasi', 'pic'])
-            ->when($request->aset_id, fn ($q, $v) => $q->where('aset_id', $v))
+            ->when($request->aset_id, fn($q, $v) => $q->where('aset_id', $v))
             ->latest('tanggal')
             ->paginate(15)
             ->withQueryString();
 
         $asetList = Aset::aktif()->orderBy('nama')->get();
-
         return view('mutasi.index', compact('mutasi', 'asetList'));
     }
 
@@ -30,7 +29,6 @@ class MutasiAsetController extends Controller
         $lokasi       = Lokasi::orderBy('nama')->get();
         $pics         = User::where('is_active', true)->orderBy('name')->get();
         $selectedAset = $request->aset_id ? Aset::find($request->aset_id) : null;
-
         return view('mutasi.create', compact('aset', 'lokasi', 'pics', 'selectedAset'));
     }
 
@@ -50,29 +48,27 @@ class MutasiAsetController extends Controller
         $validated['created_by'] = Auth::id();
         $mutasi = MutasiAset::create($validated);
 
-        // Update lokasi aset secara otomatis
-        Aset::find($validated['aset_id'])->update([
-            'lokasi_id' => $validated['ke_lokasi_id'],
-        ]);
+        // Update lokasi aset otomatis
+        Aset::find($validated['aset_id'])->update(['lokasi_id' => $validated['ke_lokasi_id']]);
 
-        return redirect()
-            ->route('mutasi.show', $mutasi)
-            ->with('success', 'Mutasi aset berhasil dicatat.');
+        return response()->json([
+            'message'  => 'Mutasi aset berhasil dicatat.',
+            'redirect' => route('mutasi.show', $mutasi),
+        ]);
     }
 
     public function show(MutasiAset $mutasi)
     {
-        $mutasi->load(['aset', 'dariLokasi', 'keLokasi', 'pic']);
-
+        $mutasi->load(['aset', 'dariLokasi', 'keLokasi', 'pic', 'creator']);
         return view('mutasi.show', compact('mutasi'));
     }
 
     public function destroy(MutasiAset $mutasi)
     {
         $mutasi->delete();
-
-        return redirect()
-            ->route('mutasi.index')
-            ->with('success', 'Catatan mutasi berhasil dihapus.');
+        return response()->json([
+            'message'  => 'Catatan mutasi berhasil dihapus.',
+            'redirect' => route('mutasi.index'),
+        ]);
     }
 }

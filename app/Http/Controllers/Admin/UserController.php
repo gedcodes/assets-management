@@ -12,7 +12,6 @@ class UserController extends Controller
     public function index()
     {
         $users = User::orderBy('name')->paginate(20);
-
         return view('admin.users.index', compact('users'));
     }
 
@@ -34,9 +33,10 @@ class UserController extends Controller
         $validated['password'] = Hash::make($validated['password']);
         User::create($validated);
 
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'User berhasil ditambahkan.');
+        return response()->json([
+            'message'  => 'User berhasil ditambahkan.',
+            'redirect' => route('users.index'),
+        ]);
     }
 
     public function edit(User $user)
@@ -61,33 +61,37 @@ class UserController extends Controller
 
         $user->update($validated);
 
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'User berhasil diperbarui.');
+        return response()->json([
+            'message'  => 'User berhasil diperbarui.',
+            'redirect' => route('users.index'),
+        ]);
     }
 
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Tidak bisa menghapus akun yang sedang digunakan.');
+            return response()->json(['message' => 'Tidak bisa menghapus akun yang sedang digunakan.'], 422);
         }
 
         $user->delete();
 
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'User berhasil dihapus.');
+        return response()->json([
+            'message'  => 'User berhasil dihapus.',
+            'redirect' => route('users.index'),
+        ]);
     }
 
     public function toggleStatus(User $user)
     {
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
+            return response()->json(['message' => 'Tidak bisa menonaktifkan akun sendiri.'], 422);
         }
 
         $user->update(['is_active' => ! $user->is_active]);
         $label = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
-        return back()->with('success', "Akun {$user->name} berhasil {$label}.");
+        return response()->json([
+            'message' => "Akun {$user->name} berhasil {$label}.",
+        ]);
     }
 }
