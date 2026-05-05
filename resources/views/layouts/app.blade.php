@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet"/>
 @stack('styles')
@@ -193,6 +194,89 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .swal2-html-container{font-size:14px!important}
 .swal2-confirm{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:700!important;border-radius:8px!important;padding:10px 20px!important}
 .swal2-cancel{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:700!important;border-radius:8px!important;padding:10px 20px!important}
+/* SELECT2 CUSTOM SIMA THEME */
+.select2-container--default .select2-selection--single {
+  background: var(--s0);
+  border: 1.5px solid var(--b2);
+  border-radius: 8px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  transition: all 180ms;
+  font-family: inherit;
+  font-size: 13.5px;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: var(--t1);
+  padding-left: 13px;
+  padding-right: 30px;
+  line-height: 1.2;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 36px;
+  right: 6px;
+}
+/* Focus State */
+.select2-container--default.select2-container--open .select2-selection--single,
+.select2-container--default.select2-container--focus .select2-selection--single {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-dim);
+}
+/* Dropdown Menu Style */
+.select2-dropdown {
+  border: 1.5px solid var(--b2);
+  border-radius: 8px;
+  box-shadow: var(--sh2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  border: 1px solid var(--b2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: inherit;
+  outline: none;
+}
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+  border-color: var(--brand);
+}
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  background-color: var(--brand);
+  color: white;
+}
+/* TIMELINE MUTASI UI */
+.tl-wrap { position: relative; padding-left: 20px; margin: 10px 0; }
+.tl-wrap::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 0; width: 2px; background: var(--s2); }
+.tl-item { position: relative; margin-bottom: 28px; }
+.tl-item:last-child { margin-bottom: 0; }
+.tl-dot { position: absolute; left: -21px; top: 3px; width: 12px; height: 12px; background: var(--s0); border: 2.5px solid var(--brand-lt); border-radius: 50%; box-shadow: 0 0 0 4px var(--s0); }
+.tl-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--t3); letter-spacing: 0.02em; margin-bottom: 4px; }
+.tl-title { font-size: 14px; font-weight: 800; color: var(--t1); margin-bottom: 4px; }
+.tl-route { font-size: 12.5px; color: var(--t3); display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tl-route .bi-arrow-right { font-size: 11px; color: var(--t4); }
+.tl-route .dest { color: var(--brand); font-weight: 700; }
+.tl-pic { font-size: 11.5px; color: var(--t3); display: flex; align-items: center; gap: 6px; }
+
+/* Perbaikan Input Select di dalam SweetAlert */
+.swal2-select {
+  background: var(--s0) !important;
+  border: 1.5px solid var(--b2) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  font-size: 13.5px !important;
+  font-family: inherit !important;
+  color: var(--t1) !important;
+  width: 75% !important; /* Proporsi lebar yang pas di tengah popup */
+  margin: 1.5em auto 0 !important;
+  outline: none !important;
+  transition: all 180ms !important;
+}
+.swal2-select:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px var(--brand-dim) !important;
+}
 </style>
 </head>
 <body>
@@ -205,7 +289,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
     <div class="sb-logo"><i class="bi bi-boxes"></i></div>
-    <div><div class="sb-name">SIMA</div><div class="sb-sub">PT.Solusi Teknologi Unggul</div></div>
+    <div><div class="sb-name">SIMA</div><div class="sb-sub">PT. Solusi Teknologi Unggul</div></div>
   </div>
   <nav class="sb-nav">
     @if(auth()->user()->isSuperAdmin())
@@ -339,6 +423,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>

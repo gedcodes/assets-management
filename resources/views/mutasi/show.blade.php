@@ -19,6 +19,7 @@
     <table style="width:100%;font-size:13.5px;border-collapse:collapse">
       @php
       $rows = [
+        ['Jenis Mutasi', ucfirst(str_replace('_',' ',$mutasi->jenis_mutasi))], // <--- Baris Baru
         ['Dari Lokasi',  $mutasi->dariLokasi?->nama ?? '—'],
         ['Ke Lokasi',    $mutasi->keLokasi?->nama ?? '—'],
         ['Tanggal',      $mutasi->tanggal?->format('d F Y')],
@@ -36,6 +37,9 @@
     </table>
   </div>
   <div class="card-foot" style="display:flex;justify-content:flex-end;gap:8px">
+    <a href="{{ route('mutasi.print', $mutasi) }}" target="_blank" class="btn-brand btn-sm" style="background: var(--brand); color: #fff;">
+      <i class="bi bi-printer"></i> Cetak Surat Mutasi
+    </a>
     <a href="{{ route('aset.show',$mutasi->aset) }}" class="btn-out btn-sm">
       <i class="bi bi-box-seam"></i> Lihat Aset
     </a>

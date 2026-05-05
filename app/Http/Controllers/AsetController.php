@@ -11,6 +11,7 @@ use App\Services\DepresiasiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\File;
 
 class AsetController extends Controller
 {
@@ -40,8 +41,18 @@ class AsetController extends Controller
     {
         $validated = $this->validateAset($request);
         $validated['created_by'] = Auth::id();
+        
         if (empty($validated['kode'])) {
             $validated['kode'] = 'AST-' . strtoupper(Str::random(6));
+        }
+
+        // Handle upload gambar
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            // Simpan ke public/images
+            $file->move(public_path('images'), $filename);
+            $validated['foto'] = $filename;
         }
 
         $aset = Aset::create($validated);
@@ -49,7 +60,7 @@ class AsetController extends Controller
 
         return response()->json([
             'message'  => "Aset {$aset->nama} berhasil didaftarkan.",
-            'redirect' => route('aset.show', $aset),
+            'redirect' => route('aset.index'),
         ]);
     }
 
@@ -60,6 +71,8 @@ class AsetController extends Controller
             'mutasi.dariLokasi', 'mutasi.keLokasi',
             'maintenance', 'depresiasi',
         ]);
+        
+        // Pastikan return-nya ke 'aset.show', bukan 'aset.index'
         return view('aset.show', compact('aset'));
     }
 
@@ -71,6 +84,20 @@ class AsetController extends Controller
     public function update(Request $request, Aset $aset)
     {
         $validated = $this->validateAset($request, $aset->id);
+
+        // Handle upload gambar
+        if ($request->hasFile('foto')) {
+            // Hapus gambar lama jika ada
+            if ($aset->foto && File::exists(public_path('images/' . $aset->foto))) {
+                File::delete(public_path('images/' . $aset->foto));
+            }
+
+            $file = $request->file('foto');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['foto'] = $filename;
+        }
+
         $aset->update($validated);
 
         if ($aset->wasChanged(['nilai_perolehan','nilai_sisa','umur_manfaat','tanggal_perolehan','kategori_id'])) {
@@ -78,19 +105,33 @@ class AsetController extends Controller
         }
 
         return response()->json([
-            'message'  => 'Aset berhasil diperbarui.',
-            'redirect' => route('aset.show', $aset),
+            'message'  => "Aset {$aset->nama} berhasil diperbarui.", // Ubah teks agar sesuai konteks update
+            'redirect' => route('aset.index'),
         ]);
     }
 
     public function destroy(Aset $aset)
     {
+        if ($aset->mutasi()->exists() || $aset->maintenance()->exists()) {
+            return response()->json([
+                'message' => 'Aset tidak bisa dihapus karena sudah memiliki riwayat mutasi atau maintenance.'
+            ], 400); 
+        }
+
+        if ($aset->depresiasi()->exists()) {
+            $aset->depresiasi()->delete();
+        }
+
+        // Hapus gambar dari folder public/images
+        if ($aset->foto && File::exists(public_path('images/' . $aset->foto))) {
+            File::delete(public_path('images/' . $aset->foto));
+        }
+
         $nama = $aset->nama;
-        $aset->update(['is_aktif' => false]);
+        $aset->delete();
 
         return response()->json([
-            'message'  => "{$nama} berhasil dinonaktifkan.",
-            'redirect' => route('aset.index'),
+            'message'  => "Aset {$nama} berhasil dihapus permanen.",
         ]);
     }
 
@@ -122,6 +163,17 @@ class AsetController extends Controller
             'kondisi'=> $aset->kondisi?->label ?? '—',
             'url'    => route('aset.show', $aset),
         ]);
+    }
+    public function qrBulk(Request $request)
+    {
+        $ids = explode(',', $request->get('ids'));
+        $aset = Aset::whereIn('id', $ids)->get();
+
+        if ($aset->isEmpty()) {
+            return back()->with('error', 'Tidak ada aset yang dipilih.');
+        }
+
+        return view('aset.qr-bulk', compact('aset'));
     }
 
     // ── Helpers ─────────────────────────────────────────────
@@ -155,5 +207,19 @@ class AsetController extends Controller
             'spesifikasi'       => 'nullable|string',
             'foto'              => 'nullable|image|max:2048',
         ]);
+    }
+    public function publicShow($kode)
+    {
+        $aset = Aset::aktif()->where('kode', $kode)->with([
+            'kategori', 'lokasi', 'kondisi', 'pic',
+            // Ambil mutasi dan urutkan dari yang terbaru
+            'mutasi' => function($q) { $q->latest('tanggal'); },
+            'mutasi.dariLokasi', 'mutasi.keLokasi',
+            // Ambil maintenance dan urutkan dari yang terbaru
+            'maintenance' => function($q) { $q->latest('jadwal'); },
+            'maintenance.teknisi'
+        ])->firstOrFail();
+
+        return view('aset.public', compact('aset'));
     }
 }

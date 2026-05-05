@@ -1,0 +1,52 @@
+Title: End-to-End SIMA Asset Management
+
+User->UI: 1. Input Email & Password (Login)
+UI->API: 2. POST /login
+API->DB: 3. Validasi Kredensial & Role
+DB-->API: 4. Return Data User & Role
+API-->UI: 5. Token Auth Diberikan
+UI->API: 6. GET Data Dashboard
+API->DB: 7. Query Summary Aset & Chart
+DB-->API: 8. Return Data Dashboard
+API-->UI: 9. Tampilkan Dashboard Utama
+
+User->UI: 10. Akses Menu Sidebar
+UI-->User: 11. Tampilkan Menu (Master Data disesuaikan Role)
+
+User->UI: 12. Tambah/Edit/Hapus Aset (Menu Aset)
+UI->API: 13. Request CRUD Aset
+API->DB: 14. Eksekusi Query
+DB-->API: 15. Return Success
+API-->UI: 16. Update Tabel Data Aset
+
+User->UI: 17. Scan QR Code via HP
+UI->API: 18. GET Detail Aset by ID
+API->DB: 19. Query Detail + Mutasi + Maintenance
+DB-->API: 20. Return Data Lengkap
+API-->UI: 21. Tampilkan Halaman Aset Tracker (QR)
+
+User->UI: 22. Catat Mutasi / Relokasi
+UI->API: 23. Request CRUD Mutasi
+API->DB: 24. Eksekusi Query Mutasi
+DB-->API: 25. Return Success
+API-->UI: 26. Update Tabel Riwayat Mutasi
+
+User->UI: 27. Jadwalkan / Flag Maintenance Selesai
+UI->API: 28. Request Update Maintenance
+API->DB: 29. Eksekusi Query Maintenance
+DB-->API: 30. Return Success
+API-->UI: 31. Update Tabel Maintenance
+
+User->UI: 32. Cek Depresiasi (Read/Delete Only)
+UI->API: 33. Request Data Depresiasi
+API->DB: 34. Query Data
+DB-->API: 35. Return Data
+API-->UI: 36. Tampilkan Analisis Depresiasi
+
+User->UI: 37. Klik Download Laporan (PDF/Excel)
+UI->API: 38. Request Generate Laporan
+API->DB: 39. Query Keseluruhan Data
+DB-->API: 40. Return Data Kumpulan
+API->API: 41. Generate File PDF/Excel
+API-->UI: 42. Return File File Siap Unduh
+UI-->User: 43. Download Selesai

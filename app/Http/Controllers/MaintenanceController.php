@@ -7,6 +7,7 @@ use App\Models\Maintenance;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 
 class MaintenanceController extends Controller
 {
@@ -41,9 +42,19 @@ class MaintenanceController extends Controller
             'jadwal'         => 'required|date',
             'estimasi_biaya' => 'required|numeric|min:0',
             'catatan'        => 'nullable|string',
+            'dokumen'        => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048', // Tambahan validasi
         ]);
 
         $validated['created_by'] = Auth::id();
+
+        // Handle upload dokumen
+        if ($request->hasFile('dokumen')) {
+            $file = $request->file('dokumen');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('dokumen/maintenance'), $filename);
+            $validated['dokumen'] = $filename;
+        }
+
         $maint = Maintenance::create($validated);
 
         return response()->json([
@@ -78,7 +89,20 @@ class MaintenanceController extends Controller
             'realisasi_biaya' => 'nullable|numeric|min:0',
             'status'          => 'required|in:Upcoming,Dalam Proses,Selesai,Dibatalkan',
             'catatan'         => 'nullable|string',
+            'dokumen'         => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048', // Tambahan validasi
         ]);
+
+        // Handle upload dokumen
+        if ($request->hasFile('dokumen')) {
+            if ($maintenance->dokumen && File::exists(public_path('dokumen/maintenance/' . $maintenance->dokumen))) {
+                File::delete(public_path('dokumen/maintenance/' . $maintenance->dokumen));
+            }
+
+            $file = $request->file('dokumen');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('dokumen/maintenance'), $filename);
+            $validated['dokumen'] = $filename;
+        }
 
         $maintenance->update($validated);
 
@@ -104,6 +128,11 @@ class MaintenanceController extends Controller
 
     public function destroy(Maintenance $maintenance)
     {
+        // Hapus file fisik jika ada
+        if ($maintenance->dokumen && File::exists(public_path('dokumen/maintenance/' . $maintenance->dokumen))) {
+            File::delete(public_path('dokumen/maintenance/' . $maintenance->dokumen));
+        }
+
         $maintenance->delete();
         return response()->json([
             'message'  => 'Jadwal maintenance berhasil dihapus.',

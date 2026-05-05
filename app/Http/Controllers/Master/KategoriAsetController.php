@@ -49,14 +49,18 @@ class KategoriAsetController extends Controller
     public function destroy(KategoriAset $kategori)
     {
         if ($kategori->aset()->exists()) {
-            return back()->with('error', 'Kategori tidak bisa dihapus karena masih digunakan oleh aset.');
+            // Error JSON untuk AJAX
+            return response()->json([
+                'message' => 'Kategori tidak bisa dihapus karena masih digunakan oleh aset.'
+            ], 400);
         }
 
         $kategori->delete();
 
-        return redirect()
-            ->route('master.kategori.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        // Sukses JSON untuk AJAX
+        return response()->json([
+            'message' => 'Kategori berhasil dihapus.'
+        ]);
     }
 
     private function validateKategori(Request $request, ?string $ignoreId = null): array

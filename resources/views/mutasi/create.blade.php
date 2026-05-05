@@ -31,12 +31,17 @@
         </div>
         <div>
           <label class="form-label-sima">Lokasi Asal <span style="color:var(--red)">*</span></label>
-          <select name="dari_lokasi_id" id="dariLokasi" class="form-ctrl-sima" required>
+          {{-- Select ini hanya untuk tampilan (disabled) agar user tidak bisa ubah --}}
+          <select id="dariLokasi" class="form-ctrl-sima" disabled>
             <option value="">— Pilih Lokasi Asal —</option>
             @foreach($lokasi as $l)
               <option value="{{ $l->id }}" {{ old('dari_lokasi_id')===$l->id?'selected':'' }}>{{ $l->nama }}</option>
             @endforeach
           </select>
+          
+          {{-- Input hidden ini yang akan mengirimkan data sebenarnya ke server --}}
+          <input type="hidden" name="dari_lokasi_id" id="hiddenDariLokasi" value="{{ old('dari_lokasi_id') }}">
+          
           <div id="err-dari_lokasi_id" class="invalid-feedback-sima"></div>
         </div>
         <div>
@@ -92,14 +97,28 @@
 
 @push('scripts')
 <script>
-// Auto-isi lokasi asal saat aset dipilih
-$('#asetSelect').on('change', function() {
-  const lokasiId = $(this).find(':selected').data('lokasi');
-  if (lokasiId) $('#dariLokasi').val(lokasiId);
+$(document).ready(function() {
+    // 1. Inisialisasi Select2
+    $('select').select2({ width: '100%' });
+
+    // 2. BUG FIX: Auto-isi lokasi asal
+    $('#asetSelect').on('change', function() {
+        const lokasiId = $(this).find(':selected').data('lokasi');
+        if (lokasiId) {
+            // Ubah tampilan Select2
+            $('#dariLokasi').val(lokasiId).trigger('change'); 
+            
+            // Masukkan nilai ke hidden input agar bisa di-submit
+            $('#hiddenDariLokasi').val(lokasiId); 
+        } else {
+            // Kosongkan jika user memilih "— Pilih Aset —"
+            $('#dariLokasi').val('').trigger('change');
+            $('#hiddenDariLokasi').val('');
+        }
+    });
 });
 
 function submitMutasi() {
-  // Clear errors
   $('.invalid-feedback-sima').text('');
   $('.form-ctrl-sima').removeClass('is-invalid');
 

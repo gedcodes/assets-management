@@ -41,10 +41,9 @@
           <td>
             <div style="display:flex;gap:4px">
               <a href="{{ route('master.kategori.edit',$k) }}" class="btn-out btn-sm btn-ic" title="Edit"><i class="bi bi-pencil-fill" style="font-size:11px"></i></a>
-              <form method="POST" action="{{ route('master.kategori.destroy',$k) }}" onsubmit="return confirm('Hapus kategori {{ $k->nama }}?')">
-                @csrf @method('DELETE')
-                <button type="submit" class="btn-del btn-sm btn-ic" title="Hapus"><i class="bi bi-trash3" style="font-size:11px"></i></button>
-              </form>
+              <button type="button" onclick="confirmDelete('{{ route('master.kategori.destroy', $k) }}', '{{ $k->nama }}')" class="btn-del btn-sm btn-ic" title="Hapus">
+                <i class="bi bi-trash3" style="font-size:11px"></i>
+              </button>
             </div>
           </td>
         </tr>

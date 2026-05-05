@@ -25,9 +25,10 @@ class KondisiController extends Controller
     {
         MasterKondisi::create($this->validateKondisi($request));
 
-        return redirect()
-            ->route('master.kondisi.index')
-            ->with('success', 'Kondisi berhasil ditambahkan.');
+        return response()->json([
+            'message' => 'Kondisi berhasil ditambahkan.',
+            'redirect' => route('master.kondisi.index')
+        ]);
     }
 
     public function edit(MasterKondisi $kondisi)
@@ -39,22 +40,29 @@ class KondisiController extends Controller
     {
         $kondisi->update($this->validateKondisi($request, $kondisi->id));
 
-        return redirect()
-            ->route('master.kondisi.index')
-            ->with('success', 'Kondisi berhasil diperbarui.');
+        // Kembalikan response JSON
+        return response()->json([
+            'message' => 'Kondisi berhasil diperbarui.',
+            'redirect' => route('master.kondisi.index')
+        ]);
     }
 
     public function destroy(MasterKondisi $kondisi)
     {
+        // Cek apakah kondisi masih dipakai oleh aset
         if ($kondisi->aset()->exists()) {
-            return back()->with('error', 'Kondisi tidak bisa dihapus karena masih digunakan oleh aset.');
+            // Kembalikan response JSON dengan status 400 (Bad Request) agar masuk ke blok 'error' pada AJAX
+            return response()->json([
+                'message' => 'Kondisi tidak bisa dihapus karena masih digunakan oleh aset.'
+            ], 400); 
         }
 
         $kondisi->delete();
 
-        return redirect()
-            ->route('master.kondisi.index')
-            ->with('success', 'Kondisi berhasil dihapus.');
+        // Kembalikan response JSON sukses (Otomatis HTTP 200 OK)
+        return response()->json([
+            'message' => 'Kondisi berhasil dihapus.'
+        ]);
     }
 
     private function validateKondisi(Request $request, ?string $ignoreId = null): array

@@ -18,6 +18,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
+Route::get('/aset-info/{kode}', [AsetController::class, 'publicShow'])->name('aset.public');
+
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Authenticated
@@ -25,14 +27,17 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/', fn() => redirect()->route('dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/modal-data', [App\Http\Controllers\DashboardController::class, 'getModalData'])->name('dashboard.modal_data');
 
     // Aset
-    Route::resource('aset', AsetController::class);
+    Route::get('/aset/qr-bulk', [AsetController::class, 'qrBulk'])->name('aset.qr-bulk');
+    Route::resource('aset', AsetController::class); // Ini sudah ada
     Route::get('/aset/{aset}/qr',         [AsetController::class, 'qr'])->name('aset.qr');
     Route::get('/aset/qr-lookup',          [AsetController::class, 'qrLookup'])->name('aset.qr-lookup');
 
     // Mutasi
     Route::resource('mutasi', MutasiAsetController::class)->except(['edit', 'update']);
+    Route::get('/mutasi/{mutasi}/print', [MutasiAsetController::class, 'print'])->name('mutasi.print');
 
     // Maintenance
     Route::resource('maintenance', MaintenanceController::class);

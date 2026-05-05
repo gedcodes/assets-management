@@ -13,12 +13,8 @@
 <div class="card-sima">
   <div class="card-body" style="padding:32px">
     {{-- QR Code placeholder — gunakan library seperti simplesoftwareio/simple-qrcode --}}
-    <div style="width:220px;height:220px;margin:0 auto 24px;background:var(--s1);border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--b2)">
-      <div style="text-align:center;color:var(--t3)">
-        <i class="bi bi-qr-code" style="font-size:64px;display:block;margin-bottom:8px"></i>
-        <div style="font-size:12px">Install: simplesoftwareio/simple-qrcode</div>
-        {{-- Setelah install: {!! QrCode::size(200)->generate(route('aset.show',$aset)) !!} --}}
-      </div>
+    <div style="width:220px;height:220px;margin:0 auto 24px;background:var(--s0);border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid var(--b2);padding:10px;">
+      {!! QrCode::size(180)->generate(route('aset.public', $aset->kode)) !!}
     </div>
 
     <div class="mono" style="font-size:18px;font-weight:800;color:var(--brand);margin-bottom:8px">

@@ -71,4 +71,12 @@ class MutasiAsetController extends Controller
             'redirect' => route('mutasi.index'),
         ]);
     }
+    public function print(MutasiAset $mutasi)
+    {
+        // Pastikan relasi data dimuat
+        $mutasi->load(['aset', 'dariLokasi', 'keLokasi', 'pic', 'creator']);
+        
+        // Return ke view khusus print
+        return view('mutasi.print', compact('mutasi'));
+    }
 }

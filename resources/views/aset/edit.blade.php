@@ -98,6 +98,28 @@
           </select>
         </div>
       </div>
+      <div style="display:flex; gap:20px; align-items:flex-start">
+        {{-- Area Preview --}}
+        <div style="width: 150px; height: 150px; flex-shrink: 0; border: 2px dashed var(--b1); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--s1); position: relative;">
+          @if(isset($aset) && $aset->foto)
+            <img id="img-preview" src="{{ asset('images/' . $aset->foto) }}" style="width: 100%; height: 100%; object-fit: cover;" />
+            <span id="preview-text" style="display: none; color: var(--t3); font-size: 12px; text-align:center;">Belum ada foto</span>
+          @else
+            <img id="img-preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;" />
+            <span id="preview-text" style="color: var(--t3); font-size: 12px; text-align:center;">Belum ada foto</span>
+          @endif
+        </div>
+        
+        {{-- Input File --}}
+        <div style="flex-grow: 1;">
+          <label class="form-label-sima">Upload Foto (Opsional)</label>
+          <input type="file" name="foto" id="foto" class="form-ctrl-sima" accept="image/png, image/jpeg, image/jpg" onchange="previewImage(event)"/>
+          <div id="err-foto" class="invalid-feedback-sima"></div>
+          <p style="margin-top: 8px; font-size: 12px; color: var(--t3);">
+            <i class="bi bi-info-circle"></i> Format yang didukung: JPG, JPEG, PNG. Ukuran maksimal: 2MB.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -108,14 +130,14 @@
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
         <div>
           <label class="form-label-sima">Nilai Perolehan (Rp) <span style="color:var(--red)">*</span></label>
-          <input type="number" name="nilai_perolehan" class="form-ctrl-sima" min="0" step="1000"
-                 value="{{ old('nilai_perolehan',$aset->nilai_perolehan) }}" required/>
+          <input type="text" name="nilai_perolehan" class="form-ctrl-sima input-rupiah" placeholder="18.500.000"
+                 value="{{ old('nilai_perolehan', isset($aset) ? $aset->nilai_perolehan : '') }}" required/>
           <div id="err-nilai_perolehan" class="invalid-feedback-sima"></div>
         </div>
         <div>
           <label class="form-label-sima">Nilai Sisa (Rp)</label>
-          <input type="number" name="nilai_sisa" class="form-ctrl-sima" min="0" step="1000"
-                 value="{{ old('nilai_sisa',$aset->nilai_sisa ?? 0) }}"/>
+          <input type="text" name="nilai_sisa" class="form-ctrl-sima input-rupiah" placeholder="0"
+                 value="{{ old('nilai_sisa', isset($aset) ? $aset->nilai_sisa : 0) }}"/>
         </div>
         <div>
           <label class="form-label-sima">Tanggal Perolehan <span style="color:var(--red)">*</span></label>
@@ -145,14 +167,58 @@
 
 @push('scripts')
 <script>
-function submitEdit() {
+$(document).ready(function() {
+  // 1. Inisialisasi Select2 untuk semua dropdown
+  $('select').select2({
+      width: '100%',
+      selectionCssClass: 'form-ctrl-sima', // Agar desainnya sama dengan input lain
+  });
+
+  // 2. Format Rupiah saat mengetik
+  $('.input-rupiah').on('keyup', function(){
+      let val = $(this).val().replace(/[^0-9]/g, ''); // Hanya ambil angka
+      $(this).val(val ? new Intl.NumberFormat('id-ID').format(val) : '');
+  });
+
+  // 3. (Jika di halaman edit, jalankan format rupiah sekali saat load)
+  $('.input-rupiah').trigger('keyup');
+});
+// Tambahkan fungsi preview gambar ini di luar submit
+function previewImage(event) {
+    var reader = new FileReader();
+    reader.onload = function(){
+        var output = document.getElementById('img-preview');
+        output.src = reader.result;
+        output.style.display = 'block';
+        document.getElementById('preview-text').style.display = 'none';
+    };
+    if(event.target.files[0]){
+        reader.readAsDataURL(event.target.files[0]);
+    }
+}
+
+function submitEdit () { // Ubah nama jadi submitEdit jika di file edit.blade.php
   $('.invalid-feedback-sima').text('');
   $('.form-ctrl-sima').removeClass('is-invalid');
 
+  // Ambil form element murni
+  let formElement = document.getElementById('asetForm');
+  // Gunakan FormData agar file bisa ikut terkirim
+  let formData = new FormData(formElement);
+
+  // Bersihkan format titik Rupiah sebelum dikirim
+  let perolehan = formData.get('nilai_perolehan');
+  if (perolehan) formData.set('nilai_perolehan', perolehan.replace(/\./g, ''));
+  
+  let sisa = formData.get('nilai_sisa');
+  if (sisa) formData.set('nilai_sisa', sisa.replace(/\./g, ''));
+
   $.ajax({
-    url: '{{ route('aset.update',$aset) }}',
+    url: '{{ route('aset.update', $aset) }}', // Ganti aset.update($aset) jika di edit.blade.php
     type: 'POST',
-    data: $('#asetForm').serialize(),
+    data: formData, // Kirim objek FormData
+    processData: false, // Wajib false untuk file upload
+    contentType: false, // Wajib false untuk file upload
     success: function(res) {
       simaToast('success', res.message);
       setTimeout(() => window.location = res.redirect, 800);

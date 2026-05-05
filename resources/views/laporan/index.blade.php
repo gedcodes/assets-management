@@ -12,9 +12,7 @@
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px">
   @foreach([
     ['Inventaris','PDF','bi-file-earmark-pdf-fill','red','Ringkasan lengkap semua aset siap cetak'],
-    ['Inventaris','XLSX','bi-file-earmark-excel-fill','green','Semua aset dalam format spreadsheet'],
     ['Maintenance','PDF','bi-tools','brand','Jadwal & riwayat pemeliharaan aset'],
-    ['Depresiasi','XLSX','bi-graph-down-arrow','amber','Kalkulasi depresiasi seluruh aset'],
   ] as [$tipe,$fmt,$icon,$color,$desc])
   <div class="card-sima" style="padding:24px;text-align:center;cursor:pointer;transition:transform 200ms,box-shadow 200ms"
        onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--sh3)'"

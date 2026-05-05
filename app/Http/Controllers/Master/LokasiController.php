@@ -27,9 +27,11 @@ class LokasiController extends Controller
     {
         Lokasi::create($this->validateLokasi($request));
 
-        return redirect()
-            ->route('master.lokasi.index')
-            ->with('success', 'Lokasi berhasil ditambahkan.');
+        // Ubah menjadi response JSON untuk ditangkap AJAX success
+        return response()->json([
+            'message' => 'Lokasi berhasil ditambahkan.',
+            'redirect' => route('master.lokasi.index')
+        ]);
     }
 
     public function edit(Lokasi $lokasi)
@@ -41,22 +43,28 @@ class LokasiController extends Controller
     {
         $lokasi->update($this->validateLokasi($request, $lokasi->id));
 
-        return redirect()
-            ->route('master.lokasi.index')
-            ->with('success', 'Lokasi berhasil diperbarui.');
+        // Ubah menjadi response JSON untuk ditangkap AJAX success
+        return response()->json([
+            'message' => 'Lokasi berhasil diperbarui.',
+            'redirect' => route('master.lokasi.index')
+        ]);
     }
 
     public function destroy(Lokasi $lokasi)
     {
+        // Berikan HTTP Status 400 jika gagal agar ditangkap AJAX error
         if ($lokasi->aset()->exists()) {
-            return back()->with('error', 'Lokasi tidak bisa dihapus karena masih digunakan oleh aset.');
+            return response()->json([
+                'message' => 'Lokasi tidak bisa dihapus karena masih digunakan oleh aset.'
+            ], 400);
         }
 
         $lokasi->delete();
 
-        return redirect()
-            ->route('master.lokasi.index')
-            ->with('success', 'Lokasi berhasil dihapus.');
+        // Berikan HTTP Status 200 (otomatis) jika berhasil
+        return response()->json([
+            'message' => 'Lokasi berhasil dihapus.'
+        ]);
     }
 
     private function validateLokasi(Request $request, ?string $ignoreId = null): array
