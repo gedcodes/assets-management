@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Berita Acara {{ ucfirst(str_replace('_', ' ', $mutasi->jenis_mutasi)) }} - {{ $mutasi->aset?->kode }}</title>
+    <title>Berita Acara {{ ucfirst(str_replace('_', ' ', $mutasi->jenis_mutasi)) }} - {{ $mutasi->aset?->kode }} — {{ $site['brand']['short'] }}</title>
+    <link rel="icon" href="{{ $favicon }}">
     <style>
         /* Standarisasi Kertas A4 */
         @page { size: A4; margin: 20mm; }
@@ -38,12 +39,8 @@
 </head>
 <body onload="window.print()">
 
-    <!-- Kop Surat -->
-    <!-- <div class="text-center" style="border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 30px;">
-        <h2 style="margin: 0; font-size: 18pt;">NAMA PERUSAHAAN / INSTANSI ANDA</h2>
-        <p style="margin: 5px 0 0 0;">Jl. Contoh Alamat Lengkap No. 123, Kota, Kode Pos 12345</p>
-        <p style="margin: 0;">Telp: (021) 1234567 | Email: info@perusahaan.com</p>
-    </div> -->
+    <!-- Kop Surat: dari Pengaturan Situs -->
+    @include('partials.kop', ['logoSrc' => $branding['onLight'], 'border' => '#000'])
 
     <!-- Judul -->
     <div class="text-center" style="margin-bottom: 30px;">

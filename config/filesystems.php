@@ -44,6 +44,19 @@ return [
             'throw' => false,
         ],
 
+        /*
+         * Unggahan yang dilayani langsung sebagai berkas statis (logo dan ikon
+         * dari Pengaturan Situs). Disimpan di public/uploads, bukan di
+         * storage/app/public, jadi tidak butuh `storage:link`.
+         */
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

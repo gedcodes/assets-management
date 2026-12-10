@@ -8,6 +8,7 @@ use App\Models\Lokasi;
 use App\Models\MasterKondisi;
 use App\Models\User;
 use App\Services\DepresiasiService;
+use App\Support\QrMatrix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -166,14 +167,30 @@ class AsetController extends Controller
     }
     public function qrBulk(Request $request)
     {
-        $ids = explode(',', $request->get('ids'));
-        $aset = Aset::whereIn('id', $ids)->get();
+        $ids = array_values(array_filter(explode(',', (string) $request->get('ids'))));
+        $aset = Aset::with('lokasi')->whereIn('id', $ids)->get()
+            // Urutan stiker mengikuti urutan pilihan di daftar aset.
+            ->sortBy(fn (Aset $a) => array_search($a->id, $ids, true))
+            ->values();
 
         if ($aset->isEmpty()) {
             return back()->with('error', 'Tidak ada aset yang dipilih.');
         }
 
-        return view('aset.qr-bulk', compact('aset'));
+        // Data stiker untuk printer thermal Bluetooth (dicetak di browser).
+        $stiker = $aset->map(function (Aset $a): array {
+            $url = route('aset.public', $a->kode);
+
+            return [
+                'kode'   => $a->kode,
+                'nama'   => $a->nama,
+                'lokasi' => $a->lokasi?->nama,
+                'url'    => $url,
+                'qr'     => QrMatrix::rows($url),
+            ];
+        });
+
+        return view('aset.qr-bulk', compact('aset', 'stiker'));
     }
 
     // ── Helpers ─────────────────────────────────────────────

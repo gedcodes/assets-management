@@ -2,12 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Login — SIMA</title>
+<title>Login — {{ $site['brand']['short'] }}</title>
+<link rel="icon" href="{{ $favicon }}"/>
+<link rel="apple-touch-icon" href="{{ $favicon }}"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background:#f1f3f9;display:flex;align-items:center;justify-content:center;padding:24px}
+html{min-height:100%;background-color:#f1f3f9}
+body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background-attachment:fixed;background-size:cover}
+/* Latar gelap (Pengaturan Situs): teks di luar kartu jadi terang. */
+.login-dark .logo-name{color:#fff}
+.login-dark .logo-sub,.login-dark .login-footer{color:rgba(255,255,255,.82)}
 .login-wrap{width:100%;max-width:420px}
 .login-logo{text-align:center;margin-bottom:32px}
 .logo-icon{width:52px;height:52px;background:linear-gradient(135deg,#5a67d8,#805ad5);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;margin:0 auto 12px;box-shadow:0 8px 24px rgba(90,103,216,.35)}
@@ -27,20 +33,30 @@ body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background:#f1f
 .btn-login:active{transform:scale(.98)}
 .remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:13px}
 .remember-row label{display:flex;align-items:center;gap:6px;color:#4a5578;cursor:pointer}
+.logo-img{max-height:56px;max-width:280px;object-fit:contain;margin:0 auto 10px;display:block}
 .login-footer{text-align:center;margin-top:24px;font-size:12px;color:#8993b0}
 </style>
 </head>
-<body>
+{{-- Latar dari Pengaturan Situs; nilainya disaring App\Support\LoginBackground. --}}
+<body class="{{ $loginBackground['dark'] ? 'login-dark' : '' }}" style="background: {{ $loginBackground['css'] }}; background-attachment: fixed;">
 <div class="login-wrap">
   <div class="login-logo">
-    <div class="logo-icon"><i class="bi bi-boxes"></i></div>
-    <div class="logo-name">SIMA</div>
-    <div class="logo-sub">Asset Intelligence Platform</div>
+    {{-- Latar gelap memakai logo untuk latar gelap bila ada. --}}
+    @php $loginLogo = $loginBackground['dark'] ? ($branding['onDark'] ?? $branding['onLight']) : $branding['onLight']; @endphp
+    @if($loginLogo)
+      <img src="{{ $loginLogo }}" alt="{{ $site['brand']['name'] }}" class="logo-img"/>
+    @else
+      <div class="logo-icon"><i class="bi bi-boxes"></i></div>
+      <div class="logo-name">{{ $site['brand']['short'] }}</div>
+    @endif
+    @if($site['brand']['tagline'] !== '')
+      <div class="logo-sub">{{ $site['brand']['tagline'] }}</div>
+    @endif
   </div>
 
   <div class="login-card">
     <h2>Selamat datang kembali</h2>
-    <p>Masuk ke akun SIMA Anda untuk melanjutkan</p>
+    <p>Masuk ke akun {{ $site['brand']['short'] }} Anda untuk melanjutkan</p>
 
     <form method="POST" action="{{ route('login.post') }}">
       @csrf
@@ -66,13 +82,13 @@ body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background:#f1f
       </div>
 
       <button type="submit" class="btn-login">
-        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke SIMA
+        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke {{ $site['brand']['short'] }}
       </button>
     </form>
   </div>
 
   <div class="login-footer">
-    SIMA &copy; {{ date('Y') }} — Sistem Informasi Manajemen Aset
+    {{ \App\Support\Settings::copyright() }}
   </div>
 </div>
 </body>

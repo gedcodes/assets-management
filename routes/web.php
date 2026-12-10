@@ -12,6 +12,7 @@ use App\Http\Controllers\Master\KategoriAsetController;
 use App\Http\Controllers\Master\LokasiController;
 use App\Http\Controllers\Master\KondisiController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SettingController;
 
 // Auth
 Route::middleware('guest')->group(function () {
@@ -64,5 +65,11 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('users', UserController::class);
         Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+        // Pengaturan situs: identitas, data perusahaan, logo.
+        Route::get('/settings',       [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings',       [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/logo', [SettingController::class, 'updateLogo'])->name('settings.logo.update');
+        Route::post('/settings/login-background', [SettingController::class, 'updateLoginBackground'])->name('settings.login-background.update');
     });
 });

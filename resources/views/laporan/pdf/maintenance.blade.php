@@ -5,7 +5,7 @@
     <title>Laporan Maintenance Aset</title>
     <style>
         body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #333; margin: 0; }
-        .header { border-bottom: 2px solid #5a67d8; padding-bottom: 15px; margin-bottom: 20px; }
+        .header { margin-bottom: 16px; text-align: center; }
         .header h1 { font-size: 20px; margin: 0 0 5px 0; color: #0f1729; }
         .header p { margin: 0; color: #4a5578; font-size: 12px; }
         
@@ -30,9 +30,11 @@
 </head>
 <body>
 
+    {{-- Kop dari Pengaturan Situs; dompdf butuh jalur berkas logo, bukan URL. --}}
+    @include('partials.kop', ['logoSrc' => $logoPath, 'border' => '#5a67d8'])
+
     <div class="header">
         <h1>LAPORAN MAINTENANCE ASET</h1>
-        <p>PT. Solusi Teknologi Unggul</p>
     </div>
 
     <table class="info-table">

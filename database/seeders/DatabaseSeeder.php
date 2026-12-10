@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             MasterKondisiSeeder::class,
             KategoriAsetSeeder::class,
             LokasiSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informasi Aset - {{ $aset->kode }}</title>
+    <title>Informasi Aset - {{ $aset->kode }} — {{ $site['brand']['short'] }}</title>
+    <link rel="icon" href="{{ $favicon }}">
+    <link rel="apple-touch-icon" href="{{ $favicon }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -17,6 +19,8 @@
         .header { background: var(--brand); color: #fff; padding: 20px; text-align: center; }
         .header h1 { margin: 0; font-size: 16px; font-weight: 700; }
         .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.8; }
+        .header img { max-height: 40px; max-width: 220px; object-fit: contain; display: block; margin: 0 auto; }
+        .site-foot a { color: inherit; text-decoration: none; }
         .img-container { width: 100%; height: 260px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .img-container img { width: 100%; height: 100%; object-fit: cover; }
         .section { padding: 24px 20px; border-bottom: 8px solid #edf2f7; }
@@ -39,8 +43,12 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Aset Tracker System</h1>
-            <p>Scan QR Code Verification</p>
+            @if($branding['onDark'])
+                <img src="{{ $branding['onDark'] }}" alt="{{ $site['brand']['name'] }}">
+            @else
+                <h1>{{ $site['brand']['name'] }}</h1>
+            @endif
+            <p>{{ $site['brand']['tagline'] !== '' ? $site['brand']['tagline'] : 'Verifikasi Aset via QR Code' }}</p>
         </div>
 
         <!-- Bagian Foto -->
@@ -157,8 +165,19 @@
             @endif
         </div>
         
-        <div style="text-align: center; padding: 20px; font-size: 11px; color: var(--t3); background: var(--s1);">
-            &copy; {{ date('Y') }} Sistem Manajemen Aset
+        <div class="site-foot" style="text-align: center; padding: 20px; font-size: 11px; color: var(--t3); background: var(--s1); line-height: 1.7;">
+            @if($site['contact']['phone'] !== '' || $site['contact']['email'] !== '')
+                <div>
+                    @if($site['contact']['phone'] !== '')
+                        <i class="bi bi-telephone"></i> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $site['contact']['phone']) }}">{{ $site['contact']['phone'] }}</a>
+                    @endif
+                    @if($site['contact']['phone'] !== '' && $site['contact']['email'] !== '') &nbsp;·&nbsp; @endif
+                    @if($site['contact']['email'] !== '')
+                        <i class="bi bi-envelope"></i> <a href="mailto:{{ $site['contact']['email'] }}">{{ $site['contact']['email'] }}</a>
+                    @endif
+                </div>
+            @endif
+            <div>{{ \App\Support\Settings::copyright() }}</div>
         </div>
     </div>
 </body>

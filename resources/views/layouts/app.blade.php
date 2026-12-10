@@ -4,7 +4,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <meta name="csrf-token" content="{{ csrf_token() }}"/>
-<title>@yield('title','Dashboard') — SIMA</title>
+<title>@yield('title','Dashboard') — {{ $site['brand']['short'] }}</title>
+<link rel="icon" href="{{ $favicon }}"/>
+<link rel="apple-touch-icon" href="{{ $favicon }}"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -43,7 +45,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .sb-brand{height:var(--th);display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--b1);flex-shrink:0}
 .sb-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--brand) 0%,#805ad5 100%);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 4px 12px var(--brand-glow)}
 .sb-name{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--t1)}
-.sb-sub{font-size:10px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-top:1px}
+.sb-sub{font-size:10px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-brand-img{max-height:38px;max-width:100%;object-fit:contain}
 .sb-nav{flex:1;overflow-y:auto;padding:14px 12px 0}
 .sb-section{margin-bottom:20px}
 .sb-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);padding:0 10px;margin-bottom:4px}
@@ -288,8 +291,13 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 {{-- SIDEBAR --}}
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
-    <div class="sb-logo"><i class="bi bi-boxes"></i></div>
-    <div><div class="sb-name">SIMA</div><div class="sb-sub">PT. Solusi Teknologi Unggul</div></div>
+    {{-- Logo unggahan (Pengaturan Situs) memuat nama, jadi menggantikan lambang dan teks. --}}
+    @if($branding['onLight'])
+      <img src="{{ $branding['onLight'] }}" alt="{{ $site['brand']['name'] }}" class="sb-brand-img"/>
+    @else
+      <div class="sb-logo"><i class="bi bi-boxes"></i></div>
+      <div style="min-width:0"><div class="sb-name">{{ $site['brand']['short'] }}</div><div class="sb-sub" title="{{ $site['brand']['name'] }}">{{ $site['brand']['name'] }}</div></div>
+    @endif
   </div>
   <nav class="sb-nav">
     @if(auth()->user()->isSuperAdmin())
@@ -346,6 +354,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
       <a href="{{ route('users.index') }}" class="nb {{ request()->routeIs('users.*') ? 'active' : '' }}">
         <i class="bi bi-people-fill ni"></i><span class="nl">Manajemen User</span>
       </a>
+      <a href="{{ route('settings.edit') }}" class="nb {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+        <i class="bi bi-gear-fill ni"></i><span class="nl">Pengaturan Situs</span>
+      </a>
     </div>
     @endif
   </nav>
@@ -372,7 +383,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
     <button class="tb-tog" style="display:none" onclick="toggleSb()"><i class="bi bi-list"></i></button>
     <div style="flex:1;min-width:0">
       <div class="tb-title">@yield('page-title','Dashboard')</div>
-      <div class="tb-crumb"><span>SIMA</span><span style="font-size:9px">›</span><span>@yield('breadcrumb','Dashboard')</span></div>
+      <div class="tb-crumb"><span>{{ $site['brand']['short'] }}</span><span style="font-size:9px">›</span><span>@yield('breadcrumb','Dashboard')</span></div>
     </div>
     <div class="tb-right">
       <div class="tb-date" id="tbDate"></div>
@@ -474,7 +485,7 @@ function confirmDelete(url, nama) {
 
 function confirmLogout() {
   Swal.fire({
-    title: 'Keluar dari SIMA?',
+    title: @json('Keluar dari '.$site['brand']['short'].'?'),
     text: 'Sesi kamu akan diakhiri.',
     icon: 'question',
     showCancelButton: true,
